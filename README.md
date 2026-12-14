@@ -18,7 +18,7 @@ no video files and no recorded audio, only code and one typeface.
 
 - **In a browser:** open `index.html`. It is a single self-contained file
   (about 106 KB) and works offline. Use headphones if you can.
-- **As a video:** `film/dear-you.mp4` (1920×1080, 30 fps, stereo AAC).
+- **As a video:** `film/dear-you.mp4` (3:56, 1920×1080, 30 fps, stereo AAC).
 
 Controls during the film: <kbd>Space</kbd> pauses, <kbd>M</kbd> mutes,
 <kbd>S</kbd> skips to the end. The buttons in the corner do the same.
@@ -45,13 +45,25 @@ node tools/build.mjs          # src/film.html + assets/*.woff2  →  index.html
 Needs Node, Playwright (Chromium) and ffmpeg.
 
 ```sh
-node tools/render.cjs --fps 30 --size 1920x1080 --out film/dear-you.mp4
+node tools/render.cjs --fps 30 --size 1920x1080 --out master.mp4
 ```
 
 The renderer loads the page in export mode, renders the soundtrack offline,
 then captures every frame and pipes them into ffmpeg (x264, loudness
 normalized to −17 LUFS). `--date "December 14, 2026"` sets the date typed at
-the top of the letter. By default it is today's date.
+the top of the letter. By default it is today's date. The film grain is costly
+to encode: this master comes out at about 170 MB, and a render of 1,000 seconds
+on four cores is typical.
+
+The copy in `film/` is a two-pass encode of that master that fits under
+GitHub's file size warning (49 MB, SSIM 0.984 against the master):
+
+```sh
+M=master.mp4
+ffmpeg -i $M -c:v libx264 -preset slow -tune film -b:v 1450k -pass 1 -an -f null /dev/null
+ffmpeg -i $M -c:v libx264 -preset slow -tune film -b:v 1450k -maxrate 3500k -bufsize 7000k \
+       -pass 2 -pix_fmt yuv420p -c:a copy -movflags +faststart film/dear-you.mp4
+```
 
 ## Files
 
