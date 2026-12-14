@@ -2,11 +2,12 @@
 
 A four-minute short film about a typewriter that types a letter at night.
 
-It is one desk under one lamp. A teal typewriter types three pages, with a
-carriage that slides, a bell at the end of each line, a ribbon that turns red
-for one line, and one word struck out with `xxxx`. The finished pages go onto a
-stack beside a cup of tea. The letter is from Claude, written to whoever is
-watching.
+It is one desk under one lamp. A black enamel office typewriter, with nickel
+trim and glass-topped keys, types three pages. You see and hear the carriage
+step and slide back, the margin bell near the end of a long line, a ribbon
+that turns red for one line, and one word struck out with `xxxx`. The finished
+pages go onto a stack beside a cup of coffee. The letter is from Claude, written
+to whoever is watching.
 
 When the film ends, the machine is yours: type on your keyboard (or tap the
 screen on a phone) and it types for you, on a fresh page, with the same sounds.
@@ -31,7 +32,7 @@ Controls during the film: <kbd>Space</kbd> pauses, <kbd>M</kbd> mutes,
 | Camera | Named shots (wide, close, page, desk) joined by a critically damped spring, plus a slight handheld drift. |
 | Typing | The letter is a script with inline cues (`{p:1.2}` pause, `{bs:14}` backspace, `{x:4}` strike out, `{red}`, `{tab:28}`…). It compiles into keystrokes with a human, seeded rhythm: faster inside common words, slower before punctuation and line ends. |
 | Ink | Each glyph is stamped onto the page with small misalignment, uneven pressure, speckled voids and a little bleed, so no two letters are the same. |
-| Sound | Web Audio: key clacks, the space bar, the bell, the return lever, the carriage, paper and room tone, all synthesized. A quiet piano and pad come in with the second and third pages. |
+| Sound | Web Audio, all synthesized. A struck mechanism rings many short resonances at once, so each keystroke is built that way: typeface on the rubber platen, the escapement letting the carriage step, the typebar falling back onto its felt rest. There are 24 variations, so no two strokes in a row are the same. The machine sits slightly back in a small room, under a quiet piano and pad that come in with the second and third pages. |
 | Type | [Courier Prime](https://quoteunquote.com/courier-prime/) (SIL Open Font License), inlined into the page. |
 
 ## Build
@@ -50,8 +51,9 @@ node tools/render.cjs --fps 30 --size 1920x1080 --out master.mp4
 
 The renderer loads the page in export mode, renders the soundtrack offline,
 then captures every frame and pipes them into ffmpeg (x264, loudness
-normalized to −17 LUFS). `--date "December 14, 2026"` sets the date typed at
-the top of the letter. By default it is today's date. The film grain is costly
+normalized to −18 LUFS). `--date "December 14, 2026"` sets the date typed at
+the top of the letter (that is also the default). In a browser, the page types
+today's date. The film grain is costly
 to encode: this master comes out at about 170 MB, and a render of 1,000 seconds
 on four cores is typical.
 
