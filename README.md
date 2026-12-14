@@ -50,11 +50,12 @@ node tools/render.cjs --fps 30 --size 1920x1080 --out master.mp4
 ```
 
 The renderer loads the page in export mode, renders the soundtrack offline,
-then captures every frame and pipes them into ffmpeg (x264, loudness
-normalized to −18 LUFS). `--date "December 14, 2026"` sets the date typed at
+then captures every frame and pipes them into ffmpeg (x264). The soundtrack is
+brought to −18 LUFS with a single gain for the whole film, so the mix keeps its
+balance, and a limiter catches the few peaks above −1.5 dBFS. `--date "December 14, 2026"` sets the date typed at
 the top of the letter (that is also the default). In a browser, the page types
 today's date. The film grain is costly
-to encode: this master comes out at about 170 MB, and a render of 1,000 seconds
+to encode: this master comes out at about 165 MB, and a render of 1,000 seconds
 on four cores is typical.
 
 The copy in `film/` is a two-pass encode of that master that fits under

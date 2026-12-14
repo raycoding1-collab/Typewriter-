@@ -1,11 +1,11 @@
 // Renders index.html to an MP4: every frame is drawn by the page's own renderer at a fixed
 // time step, and the soundtrack is rendered offline by the same Web Audio graph the page plays live.
 //
-//   node tools/build.mjs && node tools/render.cjs [--fps 30] [--size 1920x1080] [--out film/dear-you.mp4]
+//   node tools/build.mjs && node tools/render.cjs [--fps 30] [--size 1920x1080] [--out film/dear-you.mp4] [--date 'December 14, 2026']
 //
 // Needs Playwright (Chromium) and ffmpeg on the PATH.
 const { chromium } = require('playwright');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -36,6 +36,12 @@ const date = arg('date', 'December 14, 2026');
   for (let i = 0; i < chunks; i++) parts.push(Buffer.from(await page.evaluate(i => window.__film.chunk(i), i), 'base64'));
   fs.writeFileSync(wav, Buffer.concat(parts));
   console.log(`soundtrack rendered in ${((Date.now() - t0) / 1000).toFixed(0)} s (peak ${(await page.evaluate(() => window.__film.peak)).toFixed(3)})`);
+  // One gain for the whole film, so the mix keeps its balance: measure, raise to -18 LUFS, and let a
+  // limiter catch the few peaks (the carriage stops) that would pass -1.5 dBFS.
+  const meter = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const inI = +JSON.parse(meter.slice(meter.lastIndexOf('{'), meter.lastIndexOf('}') + 1)).input_i;
+  const gain = -18 - inI;
+  console.log(`soundtrack measures ${inI.toFixed(1)} LUFS; gain ${gain.toFixed(1)} dB`);
 
   // picture
   fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -43,7 +49,7 @@ const date = arg('date', 'December 14, 2026');
     '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
     '-i', wav,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-tune', 'film', '-pix_fmt', 'yuv420p',
-    '-af', 'loudnorm=I=-18:TP=-1.5:LRA=14', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:attack=2:release=80:level=0`, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => ff.on('close', c => c === 0 ? res() : rej(new Error('ffmpeg exited ' + c))));
   t0 = Date.now();
   for (let i = 0; i < frames; i++) {
